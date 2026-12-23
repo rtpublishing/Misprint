@@ -1,0 +1,20 @@
+# Rebuildable game and test files
+/Misprint-Midnight.html
+/node_modules/
+/test/*.jpg
+/test/*.pcm
+/test/frames/
+/test/ground/
+/coverage/
+/dist/
+*.log
+
+# Environment and editor state
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

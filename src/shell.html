@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Misprint | Midnight Edition</title><style>
+@font-face{font-family:SeaSans;src:url(@@FONT@@) format('truetype');font-weight:700;font-display:block}
+@font-face{font-family:SeaDisplay;src:url(@@TITLE@@) format('truetype');font-weight:700;font-display:block}
+@font-face{font-family:SeaCondensed;src:url(@@COND@@) format('truetype');font-weight:700;font-display:block}
+*{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;overflow:hidden;height:100%;background:#071b26;user-select:none}
+body{display:grid;place-items:center;background:radial-gradient(ellipse closest-side,#122f3b,#081821)}
+canvas{display:block;width:min(100vw,177.777778vh);height:min(56.25vw,100vh);outline:none;cursor:default}
+#wait{position:absolute;font:700 22px SeaSans,sans-serif;color:white;pointer-events:none}
+</style></head><body><canvas id="play" width="1280" height="720" aria-label="Misprint Press Enter to play, H for controls, Escape to pause."></canvas><div id="wait">Misprint</div>
+<template id="misprint-terms"><pre>@@TERMS@@</pre></template>
+<!-- @@LICENSE@@ -->
+<script>'use strict';
+const anchors=@@PIVOTS@@;
+const packed=@@DATA@@;
+const gameCredits=@@CREDITS@@;
+@@JS@@
+</script></body></html>

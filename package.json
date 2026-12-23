@@ -1,0 +1,16 @@
+{
+  "name": "misprint-midnight",
+  "private": true,
+  "description": "Misprint, a twin-stick shooter set in a city stuck on the same day.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tools/test.mjs",
+    "test:quick": "node tools/test.mjs --quick"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  }
+}
