@@ -2,7 +2,9 @@
 
 The city keeps printing the same day. You deliver the news.
 
-A twin-stick shooter about a rabbit with a paper route and a fairly serious ammunition problem. Catch incoming shots and spend the ink on a counterattack, a bridge, or a missing house.
+A twin-stick shooter about a rabbit with a paper route and a fairly serious ammunition problem. Roll through a bullet to steal the whole volley. Fire it straight back, spread it through a shotgun or hide it in a mine. The bullet that kills you becomes your first shot tomorrow.
+
+**[Open the Unity project](MISPRINT/)** · [Controls and first run](MISPRINT/README.md) · [Submit a change](CONTRIBUTING.md) · [Credits](CREDITS.md)
 
 | Ink Market | The Paper Hound |
 | --- | --- |
@@ -18,7 +20,29 @@ Rising Tide has final say on all commercial decisions, including releases of for
 
 [How to contribute](CONTRIBUTING.md) · [Credits](CREDITS.md) · [Controls and first run](docs/playing.md) · [Reuse terms](LICENSE.md)
 
-## Run the game
+## Play and edit in Unity
+
+Add the [MISPRINT folder](MISPRINT/) to Unity Hub with **7000.0.0b2**, the version in [ProjectVersion.txt](MISPRINT/ProjectSettings/ProjectVersion.txt). After the first import, open [Midnight.unity](MISPRINT/Assets/Midnight.unity) and press Play. The project includes its art, sound, campaign, packages and import settings.
+
+On the title screen press **G**, then **Enter**. Each gun starts with the same five-shot fan. Use **R** or **RB** to try the next one. Choose **Wake up** to start the six-stage campaign.
+
+Build with **MISPRINT → Build Windows edition**. The game appears in `Play/MISPRINT.exe` alongside the project. On Windows you can also close the editor and run the build and playtests from the repository root.
+
+```powershell
+./tools/Unity.ps1 -Test
+```
+
+| What you're changing | Start here |
+| --- | --- |
+| Guns and stolen attacks | [Weapons](MISPRINT/Assets/Scripts/Weapons.cs), [Reprint](MISPRINT/Assets/Scripts/Reprint.cs) |
+| Movement, enemies and bosses | [Footwork](MISPRINT/Assets/Scripts/Footwork.cs), [Enemies](MISPRINT/Assets/Scripts/Enemies.cs), [Judges](MISPRINT/Assets/Scripts/Judges.cs) |
+| Streets, vaults and upgrades | [Campaign](MISPRINT/Assets/Resources/Campaign.json), [Journey](MISPRINT/Assets/Scripts/Journey.cs) |
+| Lighting and camera | [StreetLight](MISPRINT/Assets/Scripts/StreetLight.cs), [Exposure](MISPRINT/Assets/Scripts/Exposure.cs), [Ink Screen](MISPRINT/Assets/Resources/InkScreen.shader) |
+| Artwork, sound and test routes | [Resources](MISPRINT/Assets/Resources), [CampaignTest](MISPRINT/Assets/Scripts/CampaignTest.cs) |
+
+## Browser edition
+
+The earlier Midnight Impact edition is preserved at the repository root. It has separate gameplay code and saves. The six-stage campaign and Reprint are in Unity.
 
 From the repository root with Node.js 24 installed, run
 
@@ -28,14 +52,16 @@ node build.mjs
 
 Open `Misprint-Midnight.html` in your browser. Press Enter to start or H for controls. The HTML contains the game, artwork, music and fonts. You can run it offline. After an edit, rebuild and refresh.
 
-## Work on the game
+## Repository checks
 
 ```sh
 npm ci --ignore-scripts
 npm test
 ```
 
-The full suite builds the game, plays simulated routes, checks controls and combat, and renders the districts. Look in `test/ground/contact.jpg` for a contact sheet. For a quick check without installing the rendering dependency, run `npm run test:quick`.
+The GitHub checks validate Unity's asset references, packages and campaign routes, then build and play the browser edition. Run the Windows command above for actual Unity gameplay tests. For a quick check without installing the rendering dependency, run `npm run test:quick`.
+
+### Browser sources
 
 | If you want to change | Start here |
 | --- | --- |

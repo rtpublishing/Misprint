@@ -2,6 +2,14 @@
 
 Fork it and try something. If you have an idea but don't write code, open an issue. A sketch, a short clip or a few sentences about where you got stuck can be enough.
 
+## Working on Unity
+
+Fork [Misprint](https://github.com/rtpublishing/Misprint/fork) and create a branch from the latest `main` in your fork. You can work on several branches and open a draft pull request for each one. A fork lets you keep developing while another change is in review.
+
+Open `MISPRINT/` with Unity 7000.0.0b2 and play `Assets/Midnight.unity`. Commit each asset with its `.meta` file. Keep the same metadata when moving an asset so Unity retains its references. Leave the build, import cache and user settings out of the pull request.
+
+Test your change in the editor. For a complete Windows build and test, close the editor and run `./tools/Unity.ps1 -Test`. Include the route, gun or controller you tested in the pull request. A failed run and a stuck room are different findings. Report both.
+
 ## Before you submit
 
 You keep ownership of your original work. A community submission lets Rising Tide include it in Misprint, including commercial releases. We credit the work we use. A pull request alone gives you no share of sales and costs you nothing.
@@ -14,7 +22,7 @@ If you want to negotiate a co-development deal, [open a co-development issue](ht
 
 1. Click **Fork** on GitHub. Clone your fork using the URL under **Code**, then open the repository folder.
 2. Make a branch for one change, for example `git switch -c fix/ink-market-door`.
-3. Run `node build.mjs` and open `Misprint-Midnight.html` in a browser. Try your change.
+3. Test Unity as described above. For a browser change, run `node build.mjs` and open `Misprint-Midnight.html` in a browser. Try your change.
 4. Add or update your row in [CREDITS.md](CREDITS.md). Include everyone who helped and use the names they want to see in the game.
 5. Run `npm ci --ignore-scripts` once, then `npm test`. If you need help testing, open a draft pull request and say what you tried.
 6. Commit your changes and push your branch to your fork. Open a pull request to the original repository's `main` branch. Explain how to see the change. A short clip helps with movement, timing and sound.
