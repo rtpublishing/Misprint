@@ -1,5 +1,7 @@
 ## What changed?
 
+Which edition does this affect? Unity, browser or both?
+
 ## How can I try it?
 
 Include the room, weapon or input if relevant. A clip or screenshot is welcome.

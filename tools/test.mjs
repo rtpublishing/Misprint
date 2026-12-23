@@ -20,6 +20,7 @@ function run(...args) {
 }
 
 // Always test a fresh bundle, even if an older HTML file is still on disk.
+run('tools/unity.mjs');
 run('build.mjs');
 run('test/credits.mjs');
 for (const [name, ...args] of suites) run(`test/${name}.cjs`, ...args);

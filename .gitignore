@@ -9,6 +9,26 @@
 /dist/
 *.log
 
+# Unity recreates these folders when the project opens.
+/MISPRINT/[Ll]ibrary/
+/MISPRINT/[Tt]emp/
+/MISPRINT/[Oo]bj/
+/MISPRINT/[Ll]ogs/
+/MISPRINT/[Uu]serSettings/
+/MISPRINT/[Mm]emoryCaptures/
+/MISPRINT/[Rr]ecordings/
+/MISPRINT/[Bb]uild*/
+/MISPRINT/.vs/
+/MISPRINT/*.sln*
+/MISPRINT/*.csproj
+/MISPRINT/Assets/*.gen.csproj
+/MISPRINT/Assets/Resources/Credits.txt
+/MISPRINT/Assets/Resources/Credits.txt.meta
+/MISPRINT/global.json
+/MISPRINT/NuGet.config
+/Play/
+/Workshop/
+
 # Environment and editor state
 .env
 .env.*
