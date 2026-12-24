@@ -83,10 +83,13 @@ public partial class Misprint {
             file.WriteLine("seed,floor,room,entry,runner,lineup,input,result,ticks,hp_lost,first_hit_tick,peak_projectiles,kills,rolls,copies,ammo_left,blocked_ticks");
             for(int seed=0;seed<seeds;seed++)for(int level=0;level<book.floors.Length;level++){
                 var leg=book.floors[level];
-                foreach(int id in new[]{leg.first,leg.left,leg.right,leg.lockRoom,leg.boss}){
-                    if(id==0)continue;
-                    int entry=id==leg.first?(level==0?0:book.floors[level-1].boss):
-                        id==leg.left||id==leg.right?leg.first:id==leg.boss&&leg.lockRoom>0?leg.lockRoom:leg.vault;
+                foreach(int id in leg.nodes){
+                    if(rooms[id].waves.Length==0)continue;
+                    int entry=id==leg.first?(level==0?0:book.floors[level-1].boss):id>=38&&id<50?leg.first:rooms[id].doors[0].to;
+                    foreach(var path in new[]{leg.west,leg.east}){
+                        int indexOnRoute=System.Array.IndexOf(path,id);
+                        if(indexOnRoute>0)entry=path[indexOnRoute-1];
+                    }
                     for(int who=0;who<3;who++)for(int alt=0;alt<2;alt++)for(int lag=observe?2:0;lag<(observe?3:2);lag++){
                         runner=who;clockTime=0;tomorrow=null;
                         move=aim=V.zero;rollPressed=lift=printDown=interact=fire=swapPressed=false;
@@ -117,6 +120,8 @@ public partial class Misprint {
                             peak=Mathf.Max(peak,shots.Count);
                         }
                         string result=state==State.Lost?"lost":clear||state==State.Collapse||state==State.Won?"clear":"timeout";
+                        if(result=="timeout")foreach(var target in foes)if(!target.dead)
+                            Debug.Log($"Audit timeout seed {seed} room {id} runner {who} lineup {alt} lag {lag} hero {hero} target {target.kind} at {target.pos} ammo {pack[slot].ammo}");
                         if(result=="timeout"||floorNo!=level||float.IsNaN(hero.x+hero.y)||hp>6||ink<0||ink>6)errors++;
                         file.WriteLine(string.Join(",",seed,level+1,id,entry,who,alt,observe?"observer":lag==0?"reactive":"delayed",result,tick,6-hp,first,peak,kills,rolls,copies,pack[slot].ammo,blocked));
                         count++;

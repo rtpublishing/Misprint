@@ -9,7 +9,7 @@ public partial class Misprint {
         public V Spot(int i)=>center+(second<0?V.zero:X*(i==0?-151:151));
         public int Count=>second<0?1:2;
     }
-    Delivery[] mail=new Delivery[50];
+    Delivery[] mail;
     int Choose(int first,int last){
         int n=last-first+1,start=dice.Next(n);
         for(int j=0;j<n;j++){

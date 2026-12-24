@@ -231,16 +231,20 @@ public partial class Misprint {
         }
         lift=ink<6;printDown=ink>0&&distance<790&&t%.94f<.1f||charge>=1;
         if(charge>=1)lift=true;
-        bool screened=false;
+        // Routes around open water count even when the target is close.
+        bool cutter=pack[slot].ammo<=0;
+        bool acrossGap=InRun&&!arena&&!ClearLine(hero,near.pos,1);
+        if(acrossGap&&!cutter)fire=false;
+        bool screened=acrossGap;
         if(InRun&&!arena)foreach(var prop in street.cover)if(prop.life>0&&prop.iron&&ToLine(prop.pos,hero,near.pos)<51)screened=true;
-        V nav=(screened||distance>760)&&!arena?Navigate(near.pos):V.zero;
+        V nav=(screened||distance>760||cutter&&distance>near.r+105)&&!arena?Navigate(near.pos):V.zero;
         float best=-999999;
         for(int i=0;i<16;i++){
             V dir=Dir(i*PI/8),p=hero+dir*113;
             if(!Allowed(p,19,false)||!Allowed(hero+dir*33,19,false)||!Allowed(hero+dir*69,19,false))continue;
             float s=V.Dot(dir,nav)*180+V.Dot(dir,new V(-aim.y,aim.x))*40;
-            s-=Abs((p-near.pos).magnitude-(arena?560:315))*.43f;
-            foreach(var e in foes)s-=Max(0,e.r+127-(p-e.pos).magnitude)*2;
+            s-=Abs((p-near.pos).magnitude-(cutter?near.r+90:arena?560:315))*.43f;
+            foreach(var e in foes)s-=Max(0,e.r+(cutter&&e==near?67:127)-(p-e.pos).magnitude)*2;
             foreach(var b in shots){
                 V vel=b.vel-ScreenStep(dir)*HeroSpeed;
                 float time=Clamp(V.Dot(hero-b.pos,vel)/Max(1,vel.sqrMagnitude),0,.37f);

@@ -37,8 +37,15 @@ const {rooms,floors} = JSON.parse(read('Assets/Resources/Campaign.json'));
 assert.equal(floors.length,6);
 assert.equal(new Set(floors.flatMap(f=>[f.a,f.b]).filter(Boolean)).size,12);
 for (const [i,f] of floors.entries()) {
-  for (const branch of [f.left,f.right].filter(Boolean)) {
-    const path = [f.first,branch,f.vault,f.lockRoom,f.boss,floors[i+1]?.first].filter(Boolean);
+  assert(f.nodes.length>=18 && new Set(f.nodes).size===f.nodes.length);
+  for (const id of f.nodes) {
+    const r=rooms[id];
+    if (r.art) assert(existsSync('Assets/Resources/Streets/Block'+r.art+'.jpg'));
+    if (id===f.boss) continue;
+    for (const d of r.doors) assert(rooms[d.to].doors.some(back=>back.to===id),r.name+' has no return link');
+  }
+  for (const branch of [f.west,f.east]) {
+    const path = [...branch,floors[i+1]?.first].filter(Boolean);
     for (const [n,to] of path.entries()) {
       if (n) assert(rooms[path[n-1]].doors.some(d=>d.to===to),f.name+' lacks exit to '+to);
     }

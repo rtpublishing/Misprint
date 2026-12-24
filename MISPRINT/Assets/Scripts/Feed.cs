@@ -27,7 +27,7 @@ public partial class Misprint {
             V pos=V.Lerp(from,dest,u)-Y*(45*Sin(PI*u));
             Sprite("wake"+echo+1,pos,0,74-12*u);
             PlayMark(pos+new V(21,20),1);
-            if(u<1&&receivedHealth)Sprite("pulse1",V.Lerp(from, new V(43+43*((hp-1)/2),41),u),42,0);
+            if(u<1&&receivedHealth)GaugeMark(V.Lerp(from, new V(61+20*(hp-1),43),u),32,true);
             if(u<1&&receivedAmmo)ShIcon(2,V.Lerp(from, new V(1133,658),u),.66f);
         }
         if(aired==null||aired.dead||t-airTime>1.4f)return;

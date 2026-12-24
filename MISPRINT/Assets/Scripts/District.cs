@@ -19,7 +19,7 @@ public partial class Misprint {
         InitPaving();
         if(!study&&room!=lastBlock){
             var old=block;
-            block=Resources.Load<Texture2D>(InRun&&room==0?"Streets/Terminal":Treasure?"Streets/Vault":room==0?"Streets/Dawn":"Streets/Block"+(InRun&&room==19?7:room));
+            block=Resources.Load<Texture2D>(InRun&&room==0?"Streets/Terminal":Treasure?"Streets/Vault":room==0?"Streets/Dawn":"Streets/Block"+(street.art!=0?street.art:InRun&&room==19?7:room));
             backdrop.mainTexture=block;
             if(old!=null&&old!=block)Resources.UnloadAsset(old);
             lastBlock=room;
@@ -38,7 +38,7 @@ public partial class Misprint {
         else if(Treasure){w=820*zoom;h=w*.625f;center-=Y*43*zoom;}
         else if(room==0){w=672;h=w*992/1586;}
         backdrop.mainTexture=block;
-        StreetPlate(center,w,h);
+        StreetPlate(center,street.flipX?-w:w,street.flipY?-h:h);
         PavementLight();
         if(Treasure){DrawTreasure();foreach(var d in street.doors)Door(d);return;}
         if(InRun&&room==0)DrawTerminal();

@@ -16,7 +16,8 @@ public partial class Misprint:MonoBehaviour {
     [System.Serializable] class Room {
         public string name,kind,col;
         public V grid,plate;
-        public int bit,world;
+        public int bit,world,art,bonus;
+        public bool flipX,flipY;
         public float w,h;
         public Box[] runs,belts;
         public Box span;
@@ -36,7 +37,12 @@ public partial class Misprint:MonoBehaviour {
     float t,roll=-1,hurt,kick,zoom=1,sceneTime,clockTime,runTime,lag,shake,hurtFlash,walk,buffer,postTime,arrival,delay,printTimer,charge,catchFlash,wipe,slow;
     bool safe=>roll>=0&&roll<AirTime;
     bool reduced,clear,newGun,guard,muted,liftOld,printOld,secretGun;
-    bool[] seen=new bool[50],won=new bool[50],bridge=new bool[50],peeled=new bool[50],delivered=new bool[50];
+    bool[] seen,won,bridge,peeled,delivered;
+    void AllocateRooms(int count){
+        if(seen!=null&&seen.Length>=count)return;
+        seen=new bool[count];won=new bool[count];bridge=new bool[count];peeled=new bool[count];
+        delivered=new bool[count];looted=new bool[count];mail=new Delivery[count];
+    }
     string note="";
     System.Random dice;
     float Rand(float a,float b)=>a+(float)dice.NextDouble()*(b-a);
@@ -51,7 +57,7 @@ public partial class Misprint:MonoBehaviour {
         QualitySettings.vSyncCount=0;Application.targetFrameRate=120;
         Application.runInBackground=true;
         rooms=JsonUtility.FromJson<City>(Resources.Load<TextAsset>("City").text).rooms;
-        InitDraw();
+        AllocateRooms(rooms.Length);InitDraw();
         foreach(var c in Resources.LoadAll<AudioClip>("Audio"))clips[c.name]=c;
         music=gameObject.AddComponent<AudioSource>();sfx=gameObject.AddComponent<AudioSource>();
         music.loop=true;music.volume=.40f;sfx.volume=.73f;
@@ -92,6 +98,7 @@ public partial class Misprint:MonoBehaviour {
         runSeed=proof?2107:System.Environment.TickCount;dice=new System.Random(runSeed);
         if(views>0)previousViews=views;
         edition++;if(!proof){PlayerPrefs.SetInt("Edition",edition);PlayerPrefs.SetInt("Clips",0);}
+        AllocateRooms(rooms.Length);
         foreach(var b in new[]{seen,won,bridge,peeled,delivered,looted})System.Array.Clear(b,0,b.Length);
         foreach(var r in rooms)foreach(var c in r.cover)c.life=c.can?12:38;
         System.Array.Clear(mail,0,mail.Length);System.Array.Clear(ammoCredit,0,24);
@@ -123,7 +130,7 @@ public partial class Misprint:MonoBehaviour {
         if(to==4&&delivered[5])Note("LEK   /   THE TRACK IS CLEAR");
         if(to==0&&from<0)previousViews=0;
     }
-    bool[] looted=new bool[50];
+    bool[] looted;
     void Supply(float pct){
         foreach(var g in pack)g.ammo=Min(g.max,g.ammo+RoundToInt(g.max*(g.id<3?pct:pct*.56f)));
         Note("FRESH CARTRIDGES");Sound("bell");

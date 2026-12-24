@@ -3,7 +3,7 @@ using V=UnityEngine.Vector2;
 using static UnityEngine.Mathf;
 
 public partial class Misprint {
-    [System.Serializable] class Leg {public string name,a,b; public int first,left,right,vault,lockRoom,boss;}
+    [System.Serializable] class Leg {public string name,a,b; public int first,left,right,vault,lockRoom,boss;public int[] west,east,nodes;}
     [System.Serializable] class Token {public string name,skill;}
     [System.Serializable] class Runbook {public Room[] rooms;public Leg[] floors;public Token[] trinkets;}
     Runbook book;
@@ -39,7 +39,7 @@ public partial class Misprint {
         storyRun=!proof||trialRun||travelFilm||testInput;
         if(!storyRun){rooms=original;return;}
         if(book==null)book=JsonUtility.FromJson<Runbook>(Resources.Load<TextAsset>("Campaign").text);
-        rooms=book.rooms;
+        rooms=book.rooms;AllocateRooms(rooms.Length);
         lastBlock=-1;floorNo=0;keepsakes=hammerCount=0;
         if(!proof){
             coins=PlayerPrefs.GetInt("SunTokens",0);
@@ -111,6 +111,14 @@ public partial class Misprint {
             arrivalTime=t;
         }else{
             foreach(var g in pack)g.ammo=Min(g.max,g.ammo+Max(1,RoundToInt(g.max*(g.id<3?.122f:.068f))));
+            if(street.bonus>0){
+                if(street.bonus==1){
+                    if(hp<6){hp++;Note("Dressing   +1 health");}
+                    else {guard=true;Note("Shield");}
+                }else if(street.bonus==2)Supply(.55f);
+                else{Bank(1);Note("+1 sun");}
+                Burst(hero,gold,12);return;
+            }
             if(room==LegNow.left||room==LegNow.right){
                 if(LegNow.right!=0&&room==LegNow.left){
                     float before=charge;charge=Min(1,charge+.5f);
@@ -206,10 +214,11 @@ public partial class Misprint {
         if(Detour)return -1;
         if(room==0)return destination==10||destination==11?destination:1;
         if(services)return street.doors[0].to;
-        if(room==LegNow.first)return LegNow.left;
-        if(room==LegNow.left||room==LegNow.right)return LegNow.vault;
-        if(Treasure)return LegNow.lockRoom==0?LegNow.boss:LegNow.lockRoom;
         if(arena)return floorNo<5?origins[floorNo+1]:-1;
-        return LegNow.boss;
+        foreach(var path in new[]{LegNow.west,LegNow.east}){
+            int at=System.Array.IndexOf(path,room);
+            if(at>=0&&at+1<path.Length)return path[at+1];
+        }
+        return street.doors.Length>0?street.doors[0].to:-1;
     }
 }

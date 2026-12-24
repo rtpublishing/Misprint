@@ -16,8 +16,8 @@ public partial class Misprint {
     float tune,deadline;
     int octave,neighbours;
     int DistrictID=>street.world;
-    bool Detour=>room>=38;
-    bool StudioStreet=>room>=20&&room<38||room>=44;
+    bool Detour=>room>=38&&room<50;
+    bool StudioStreet=>room>=50?DistrictID>=3:room>=20&&room<38||room>=44;
     bool WorkshopRoom=>Detour&&(room&1)!=0;
     bool InStreet=>room!=19&&!services&&!tryingGun;
     bool HasStop=>room==junction[DistrictID]&&!tryingGun;
@@ -39,7 +39,7 @@ public partial class Misprint {
             aim=lastRoom>room?-X:X;
             SnapFloor(ref hero,20);
             cam=hero*.54f;
-        }else if(lastRoom>=38){
+        }else if(lastRoom>=38&&lastRoom<50){
             hero=HasStop?sideStairs[DistrictID]:room==4?-Y*255:V.zero;
             SnapFloor(ref hero,20);
             for(int i=1;i<=60&&!Allowed(hero,20,false);i++){

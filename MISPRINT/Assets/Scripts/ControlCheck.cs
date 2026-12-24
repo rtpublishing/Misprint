@@ -195,7 +195,7 @@ public partial class Misprint {
         for(int i=0;i<57;i++)yield return eof;
         Page("Street");
         Check(NextHop()==2&&LegNow.right==12,"Market offers two branches");
-        Check(rooms[2].doors[1].to==16&&rooms[12].doors[1].to==16,"Both reach the vault");
+        Check(LegNow.west[4]==16&&LegNow.east[4]==16&&LegNow.nodes.Length==20,"Both paths reach the projector");
         Check(foes.Count>0,"Encounter boots");
         rollPressed=printDown=lift=swapPressed=false;activeHint=default;
         Check(TouchAction(new V(1152,600),true)&&rollPressed&&!printDown,"Roll edge never prints");
@@ -259,11 +259,20 @@ public partial class Misprint {
         yield return eof;Page("Closed stall");
         foes.Clear();ClearRoom();yield return new WaitForSecondsRealtime(.93f);yield return eof;
         Page("Noi");Check(FloorMap,"Campaign minimap active");
+        int savedHealth=hp,savedInk=ink;
+        hp=1;ink=2;yield return eof;Page("Last hit");hp=savedHealth;ink=savedInk;
         Pad(new GamepadState().WithButton(GamepadButton.West));yield return eof;
         Check(delivered[1]&&guard&&ink==4,"Tailor grants shield for two ink");
         Pad(default);yield return eof;
         Pad(new GamepadState().WithButton(GamepadButton.North));yield return eof;
-        Check(state==State.Map&&studioPage,"Y opens the current floor");
+        Check(state==State.Map&&studioPage,"Y opens the current floor");Page("District map");
+        Pad(default);Change(State.Game);
+        for(int i=0;i<book.floors.Length;i++){
+            floorNo=i;int stop=LegNow.east[3];Enter(stop,LegNow.east[2]);Spawn();t=3.7f;
+            yield return eof;Page("Crossing "+i);
+            Change(State.Map);studioPage=true;yield return eof;Page("Floor "+i);Change(State.Game);
+        }
+        floorNo=0;
         Pad(default);yield return eof;
         Change(State.Game);
         foreach(int n in new[]{5,6}){

@@ -120,9 +120,9 @@ public partial class Misprint {
             V z=new V(526-d*364,353);
             Ring(hand,82,73,3,cyan,-1.05f,2.1f);
             if(u<.54f){Oval(z,13,13,red);Oval(z,7,7,cream);}
-            else Sprite("bead1",z-Y*(u-.54f)*121,33,0);
+            else GaugeMark(z-Y*(u-.54f)*121,33,false);
         }
-        if(lesson==3){Sprite("coat2",new V(452,335),0,133);if(u>.47f)Sprite("pulse1",new V(386,258),52,0);}
+        if(lesson==3){Sprite("coat2",new V(452,335),0,133);if(u>.47f)GaugeMark(new V(386,258),52,true);}
         if(lesson==6)for(int i=-2;i<=2;i++){
             V q=hand+Dir(i*.18f)*(39+177*Repeat(u*2,1));Line(q-X*19,q,7,red);Oval(q,4,4,gold);
         }

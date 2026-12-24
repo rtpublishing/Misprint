@@ -393,7 +393,7 @@ public partial class Misprint
         if (hp >= SH_HP_MAX) { ShSay("FULL HEALTH", "clang"); return; }
         if (ink < cost) { ShSay("NEED 1 INK", "clang"); return; }
         hp = Mathf.Min(SH_HP_MAX, hp + 1); ink -= cost; shAidUsed[desk] = true;
-        ShSay("+ 1/2 HEART", "bell", 2.2f, true);
+        ShSay("+1 HEALTH", "bell", 2.2f, true);
     }
 
     int ShGap(bool heldOnly)
@@ -446,7 +446,7 @@ public partial class Misprint
     void ShCare()
     {
         if (!shAidUsed[0] && hp < SH_HP_MAX)
-        { hp = Mathf.Min(SH_HP_MAX, hp + 1); shAidUsed[0] = true; ShSay("+ 1/2 HEART", "bell", 2.2f, true); return; }
+        { hp = Mathf.Min(SH_HP_MAX, hp + 1); shAidUsed[0] = true; ShSay("+1 HEALTH", "bell", 2.2f, true); return; }
         if (!shAmmoUsed[0] && ShGap(false) > 0)
         { ShLoad(false, .25f); shAmmoUsed[0] = true; ShSay("A HANDFUL OF ROUNDS EACH", "bell", 2.2f, true); return; }
         ShSay(shAidUsed[0] && shAmmoUsed[0] ? "CABINET EMPTY" : "NOTHING YOU NEED", "clang");
@@ -907,7 +907,7 @@ public partial class Misprint
             V item=p-Y*(hot?45:29);
             if(hot)Glow(item,164,87,Fade(gold,.38f));
             if(id<2)Sprite("rack"+(id==0?shStock[shVendor]:22+shVendor),item,hot?201:173,0,-.15f,false,closed?Fade(stock,.39f):Color.white);
-            else if(id==2)Sprite("pulse1",item,hot?91:80,0,-.15f);
+            else if(id==2)GaugeMark(item,hot?78:69,true);
             else ShIcon(2,item,hot?1.43f:1.22f);
             Line(p,tag-Y*12,2,night);
         }
@@ -917,7 +917,7 @@ public partial class Misprint
         else{
             float x=tag.x-price*11;
             Label(price.ToString(),new V(x-6,tag.y),26,ink<price?rust:night,2);
-            for(int k=0;k<price;k++)Sprite("bead1",new V(x+19+20*k,tag.y),20,0);
+            for(int k=0;k<price;k++)GaugeMark(new V(x+19+20*k,tag.y),20,false);
         }
         if(hot)Sprite("dart",tag-X*111,30,0,0,false,gold);
     }
@@ -931,7 +931,7 @@ public partial class Misprint
         Sprite("flourish",new V(881,252),250,18,-.026f,false,red);
         int index=shCur<2?(shCur==0?shStock[shVendor]:22+shVendor):-1;
         string item=Gone(shCur)?"Sold out":index>=0?Book[index].name.Replace('’','\''):shCur==2?"First aid":shCur==3?pip?"Spare clip":"Rearm":shCur==4?pack[slot].name.Replace('’','\''):"";
-        string msg=Gone(shCur)?"":shCur<2?shPaidGun?"Limit reached":"One gun per run":shCur==2?hp>=6?"Full health":"+ 1/2 heart":shCur==3?pip?"+ 50%    Held gun":"+ 50%    All guns":shCur==4&&pack[slot].id>=3?"+ 2 ink":"";
+        string msg=Gone(shCur)?"":shCur<2?shPaidGun?"Limit reached":"One gun per run":shCur==2?hp>=6?"Full health":"+1 health":shCur==3?pip?"+ 50%    Held gun":"+ 50%    All guns":shCur==4&&pack[slot].id>=3?"+ 2 ink":"";
         V a=new V(913,308);
         if(ShNoteLive()&&(!shNoteGood||TickReceipt>=.84f)){
             ShadowText(shNote.Replace("  /  ","   "),a,Mathf.Min(24,519/Mathf.Max(1,Measure(shNote,1,0))),shNoteGood?mint:gold);
@@ -946,9 +946,9 @@ public partial class Misprint
                 float u=Mathf.Clamp01(beat*1.4f-.077f*k);
                 V from=wallet+new V((ink>oldInk?oldInk+k:oldInk-1-k)*21-10,33);
                 V q=V.Lerp(from,runner==shVendor+1?new V(422,290):shBPos[receipt],ink>oldInk?1-u:u)+Y*(78*Mathf.Sin(u*Mathf.PI));
-                if(u>0&&u<1)Sprite("bead1",q,25,0);
+                if(u>0&&u<1)GaugeMark(q,25,false);
             }
-            if(hp>oldHp)Sprite("pulse1",V.Lerp(shBPos[2],wallet+X*(43*(oldHp/2)),beat),48,0);
+            if(hp>oldHp)GaugeMark(V.Lerp(shBPos[2],wallet+X*(18+20*oldHp),beat),38,true);
         }else if(shCur<4&&!Gone(shCur)&&!(shPaidGun&&shCur<2)){
             int cost=ShelfCost(shCur);
             for(int i=0;i<cost;i++){

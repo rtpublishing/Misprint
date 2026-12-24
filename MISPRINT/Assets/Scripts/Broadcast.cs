@@ -143,7 +143,7 @@ public partial class Misprint {
         if(channelBoss&&clear){Hint(new V(640,653),UseKey,"Back to Studio Row");return;}
         if(!offer||!NearTV)return;
         V p=new V(usingTouch?510:640,610);
-        string gain=hp<6?(ShGap(false)>0?"Half a heart and ammo":"Half a heart"):"Ammo";
+        string gain=hp<6?(ShGap(false)>0?"health and ammo":"health"):"Ammo";
         Hint(p,UseKey,"Watch for "+gain.ToLowerInvariant());
         Stroke(p+Y*46,302,40,night,-.01f);
         Sprite("wake"+recommendation+1,p+new V(-118,46),0,42);

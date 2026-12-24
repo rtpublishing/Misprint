@@ -126,6 +126,10 @@ public partial class Misprint {
         V walk=new V(164,281);
         for(int i=0;i<77;i++)MoveBody(ref walk,-Y,19);
         Test(walk.y<210,"Long Wharf pavement meets at the turn");
+        floorNo=1;Enter(LegNow.east[3],LegNow.east[2]);
+        walk=new V(-281,-287);
+        for(int i=0;i<80;i++)MoveBody(ref walk,-X,19);
+        Test(walk.x< -350,"Cold Frame loop is open");
         NewRun();Enter(2,1);charge=.1f;ClearRoom();
         Test(Abs(charge-.6f)<.001f,"West route charges the wipe");
         int beforeSun=coins;Enter(12,1);ClearRoom();
@@ -143,9 +147,12 @@ public partial class Misprint {
         station=new int[4];NewRun();
         for(int k=0;k<6;k++){
             floorNo=k;Leg leg=LegNow;
-            foreach(int j in new[]{leg.first,leg.left,leg.right,leg.vault,leg.lockRoom,leg.boss}){
+            Test(leg.nodes.Length>=18&&leg.nodes.Length<=22,"District size "+k);
+            foreach(int j in leg.nodes){
+                if(j>=38&&j<50)continue;
                 if(j==0)continue;
-                Enter(j,-1);Flow();
+                int from=rooms[j].doors.Length>0?rooms[j].doors[0].to:-1;
+                Enter(j,from);Flow();
                 foreach(var d in street.doors){
                     bool path=false;
                     for(int i=1;i<paths.Length;i++)if(paths[i]>0&&(At(i)-d.pos).sqrMagnitude<140*140){path=true;break;}
@@ -153,7 +160,9 @@ public partial class Misprint {
                 }
                 Test(Allowed(hero,18,false),"Spawn "+j);
             }
-            Enter(leg.vault,leg.left);interact=true;
+            foreach(var path in new[]{leg.west,leg.east})for(int m=1;m<path.Length;m++)
+                Test(System.Array.Exists(rooms[path[m-1]].doors,d=>d.to==path[m]),"Route link "+path[m-1]+" to "+path[m]);
+            Enter(leg.vault,leg.west[3]);interact=true;
             Gate next=System.Array.Find(street.doors,d=>d.dir.y<0);
             Test(Locked(next),"Sealed vault "+k);
             hero=vaultCenter;Actions();t+=.5f;

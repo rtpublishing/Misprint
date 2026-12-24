@@ -303,11 +303,26 @@ public partial class Misprint {
         p-=X*(cost*11);
         Keycap(key,p-X*(w*.5f+5),k);
         Label(text,p+X*(k*.5f+5),19,cream,0);
-        for(int i=0;i<cost;i++)Sprite(i<ink?"bead1":"bead0",p+X*((w+k)*.5f+22+i*21),18,0);
+        for(int i=0;i<cost;i++)GaugeMark(p+X*((w+k)*.5f+22+i*21),18,false);
     }
     void ShadowText(string text,V p,float size,Color c,int font=0,int align=0){
         for(int i=0;i<4;i++)Label(text,p+Dir(.7854f+1.5708f*i)*2.7f+Y,size,Fade(night,c.a),font,align);
         Label(text,p,size,c,font,align);
+    }
+    // Pressure and ink share the geometry of the press. Each larger red pair
+    // still represents two hits. The smaller reservoirs pay for services.
+    void GaugeMark(V p,float size,bool health){
+        float s=size/20;
+        Color brass=Hex("d5b884"),inkMetal=Hex("b1d3cf");
+        if(health){
+            RectFill(p,17*s,7*s,night);RectFill(p,7*s,17*s,night);
+            RectFill(p,15*s,5*s,brass);RectFill(p,5*s,15*s,brass);
+        }else{
+            V v=new V(0,9*s);
+            Tri(p-v,p+new V(-7,2)*s,p+new V(7,2)*s,inkMetal);
+            Line(p-v,p+Y*2*s,1.6f*s,night);Oval(p,2*s,2*s,night);
+            RectFill(p+Y*4*s,11*s,3*s,inkMetal);RectFill(p+Y*8*s,10*s,2*s,inkMetal);
+        }
     }
     void VitalSigns(V p){
         int shownHp=hp,shownInk=ink;
@@ -315,26 +330,59 @@ public partial class Misprint {
             shownInk=RoundToInt(Lerp(oldInk,ink,Clamp01(TickReceipt*1.5f)));
             if(TickReceipt<.82f)shownHp=oldHp;
         }
-        for(int i=0;i<3;i++){
-            float pop=reduced?0:Clamp01(hurtFlash*4)*5;
-            if(!reduced&&hp<=2&&i==0)pop+=4*Pow(Max(0,Sin(clockTime*7)),4);
-            Sprite("pulse"+Clamp(shownHp-2*i,0,2),p+X*43*i,43+pop,0,(i-1)*.065f);
+        V c=p+new V(52,12);
+        Color bronze=Hex("95724b"),face=Hex("151618"),edge=Hex("d0ad70");
+        Glow(c,138,67,Fade(soot,.8f));
+        void Plate(V origin,float w,float h,Color color){
+            RectFill(origin,w-12,h,color);RectFill(origin,w,h-12,color);
+            for(int j=-1;j<=1;j+=2)for(int k=-1;k<=1;k+=2){
+                V corner=origin+new V(j*(w/2-6),k*(h/2-6));
+                Tri(corner,corner+6*j*X,corner+6*k*Y,color);
+            }
         }
-        if(guard&&!shopping){Ring(p+X*43,71,26,2,cyan);Star(p+X*111,11,cream);}
-        for(int i=0;i<6;i++)Sprite(shownInk>i?"bead1":"bead0",p+new V(i*21-10,33),18,0);
+        Plate(c+Y*2,164,61,night);Plate(c,160,57,bronze);Plate(c,156,53,face);
+        Line(c+new V(-48,-22),c+new V(-48,19),1,bronze);
+        for(int j=-1;j<=1;j+=2){
+            V pin=c+X*73*j;
+            Oval(pin,2.5f,2.5f,bronze);Oval(pin-Y*.6f,1,1,edge);
+        }
+        Line(c+new V(-74,-26),c+new V(74,-26),1,edge);
+        GaugeMark(c+new V(-62,-10),22,true);GaugeMark(c+new V(-62,11),19,false);
+        for(int i=0;i<6;i++){
+            float x=-46+i*18+(i/2)*3;
+            V bar=c+new V(x+9,-10);
+            RectFill(bar,18,20,Hex("060709"));
+            RectFill(bar,17,17,Hex("3c2a24"));
+            if(i<shownHp){
+                float beat=reduced?0:shownHp<=2?.21f*Pow(Max(0,Sin(clockTime*6)),3):0;
+                Color tone=Color.Lerp(Hex("c34534"),Hex("ffc181"),beat+(!reduced?Clamp01(hurtFlash*2):0));
+                RectFill(bar,17,16,tone);RectFill(bar-Y*7,17,2,Hex("ed8962"));
+                RectFill(bar+Y*7,17,3,Hex("742c25"));
+            }else Line(bar+new V(-4,5),bar+new V(4,-5),1,bronze);
+            V well=c+new V(-37+i*19.2f,11);
+            RectFill(well,20,11,Hex("060709"));RectFill(well,17,8,Hex("303737"));
+            if(i<shownInk){
+                RectFill(well,17,8,Hex("65afa9"));RectFill(well-Y*3,17,2,Hex("c0dad0"));
+            }
+        }
+        if(guard){
+            V badge=c+new V(-62,-10);
+            Ring(badge,12,12,2,cream);Glow(badge,22,21,Fade(gold,.52f));
+            RectFill(c+new V(11,-22),114,2,cream);
+        }
+        if(!shopping){
+            V rail=c+new V(0,23);
+            RectFill(rail,143,3,Hex("433422"));
+            if(charge>0)RectFill(rail-X*71.5f*(1-charge),143*charge,3,gold);
+        }
     }
     void Hud(){
         if(tryingGun)RangeLabel();
         else{
-        Stroke(new V(52,51),281,103,Fade(soot,.61f),-.065f);
         VitalSigns(new V(43,41));
         if(charge>=1){
             if(usingTouch)Stroke(new V(87,114),141,54,night);
-            ShadowText(usingTouch?"Wipe":pad?"LT + RT":"Q + E",new V(87,114),18,gold);
-        }
-        if(charge>0){
-            RectFill(new V(86,91),125,6,night);
-            RectFill(new V(25+61*charge,91),122*charge,3,gold);
+            ShadowText(usingTouch?"Wipe":pad?"LT + RT":"Q + E",new V(87,usingTouch?114:97),18,gold);
         }
         V nav=new V(usingTouch?1149:1209,53);
         if(usingTouch){

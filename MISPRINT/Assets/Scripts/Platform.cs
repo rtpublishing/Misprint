@@ -171,7 +171,7 @@ public partial class Misprint {
         if(!lettering||!clear||shut||u<.45f)return;
         string name=prize?"Projection room":warden?Judge:arena&&forward?book.floors[Min(5,floorNo+1)].name:rooms[d.to].name;
         if(room==0&&forward)name="I    "+LegNow.name;
-        if(Treasure&&!forward&&!won[d.to])name="Shield  +  1 sun";
+        if(prize&&claimed[floorNo])name="Projection room   (empty)";
         if(room==0&&d.to==10)name="Gun shop";
         if(room==0&&d.to==11)name="Arcade";
         if(!on&&won[d.to]&&!prize&&!forward)return;
@@ -187,6 +187,7 @@ public partial class Misprint {
         if(!on)Sprite("dart",tag+dir*(dir.y==0?w/2:20),16,0,Angle(dir),false,lamp);
         Glow(tag,w*.82f,27,Fade(soot,.86f));
         ShadowText(name,tag,size,won[d.to]&&!prize?stock:cream);
+        if(!won[d.to]&&rooms[d.to].bonus>0)ShadowText(ExtraPay(d.to),tag+Y*21,16,gold);
         if(room==LegNow.first&&LegNow.right!=0&&!won[d.to]&&(d.to==LegNow.left||d.to==LegNow.right)){
             Glow(tag+Y*21,140,26,Fade(soot,.83f));
             ShadowText(d.to==LegNow.left?(charge>=1?"Wipe ready":"Wipe +50%"):"No hits   +1 sun",tag+Y*21,16,gold);
@@ -197,7 +198,7 @@ public partial class Misprint {
         bool key=(room==LegNow.left||room==LegNow.right)&&!opened[floorNo];
         if(!key&&!arena)return;
         int amount=key?1:cleanFloor?3:2;
-        V destination=key?PlanOrigin+Y*53:new V(206,46);
+        V destination=key?PlanOrigin+Y*51:new V(206,46);
         for(int i=0;i<amount;i++){
             float u=Clamp01((ClearAge-.08f-i*.13f)/1.12f);
             if(u<=0||u>=1)continue;
@@ -384,72 +385,71 @@ public partial class Misprint {
     }
     bool FloorMap=>InRun&&room!=0&&room!=10&&room!=11;
     V PlanOrigin=>new V(usingTouch?1094:1171,0);
-    void DrawFloorPlan(){
-        V root=PlanOrigin;
+    string ExtraPay(int id)=>rooms[id].bonus==1?(hp<6?"+1 health":"Shield"):rooms[id].bonus==2?"Ammunition":rooms[id].bonus==3?"+1 sun":"";
+    void DrawFloorPlan()=>DistrictGraph(false);
+    void DistrictGraph(bool big){
         Leg f=LegNow;
-        int spur=38+2*rooms[f.first].world;
-        V Pt(float x,float y)=>root+new V(x,y);
-        Color brass=Hex("dfba79"),faint=Hex("8d847d"),inkLine=Hex("171314");
-        Glow(Pt(0,66),147,99,Fade(night,.94f));
-        void Track(V a,V b,bool used){
-            Line(a,b,5,Fade(night,.93f));Line(a,b,used?2.5f:1.6f,used?brass:faint);
+        int spur=38+rooms[f.first].world*2;
+        V root=big?new V(640,181):PlanOrigin+Y*15;
+        V AtStop(int id)=>root+V.Scale(rooms[id].grid,big?new V(158,51):new V(25,18));
+        Color old=Hex("968776"),brass=Hex("d7ad6e"),baseInk=Hex("161719"),paper=Hex("eedcb9");
+        if(!big)Glow(root+Y*52,166,112,Fade(night,.96f));
+        void Link(int a,int b){
+            V p=AtStop(a),q=AtStop(b);
+            bool used=seen[a]&&seen[b];
+            Line(p,q,big?7:4,Hex("090910"));Line(p,q,used?3:1.5f,used?brass:Hex("837261"));
         }
-        V entry=Pt(0,85),vault=Pt(0,53),boss=Pt(0,14),side=Pt(0,112);
-        void Stop(int id,V at){
-            bool here=id==room,done=won[id],reward=id==f.vault,judge=id==f.boss;
-            Color rim=here?cream:done?brass:seen[id]?stock:faint;
-            if(here){
-                float pulse=reduced?0:Sin(t*4)*1.3f;
-                Glow(at,28,27,Fade(gold,.69f));
-                Ring(at,13+pulse,13+pulse,4,night);Ring(at,13+pulse,13+pulse,2,cream);
-            }
-            if(reward||judge){
-                Oval(at,12,10,night);
-                Sprite(judge?"safe8":"Projector",at,judge?20:25,0,0,false,!judge&&claimed[floorNo]?stock:Color.white);
-                if(judge&&!done)Glow(at,14,14,Fade(red,.41f));
-            }else if(id>=38||id==13||id==15){
-                RectFill(at,14,14,night,.7854f);RectFill(at,11,11,rim,.7854f);
-                RectFill(at,8,8,done?brass:inkLine,.7854f);
-                if(id<38)Sprite("safe4",at,15,0);
+        foreach(int id in f.nodes)foreach(var d in rooms[id].doors){
+            if(d.to>id&&System.Array.IndexOf(f.nodes,d.to)>=0)Link(id,d.to);
+        }
+        Link(f.first,spur);Link(spur,spur+1);
+        foreach(int id in f.nodes){
+            var r=rooms[id];
+            V p=AtStop(id);
+            bool here=id==room,done=id==f.vault?claimed[floorNo]:won[id];
+            bool special=id==spur||id==spur+1||r.bonus>0||id==13||id==15;
+            Color rim=here?cream:done?brass:seen[id]?paper:old;
+            float w=big?124:15,h=big?28:10;
+            RectFill(p,w+4,h+4,Hex("080809"));
+            RectFill(p,w,h,rim);
+            RectFill(p,w-2.5f,h-2.5f,here?Hex("204e50"):done?Hex("674728"):baseInk);
+            if(big){
+                string label=id==f.boss?"Boss":id==f.vault?"Projector":r.name;
+                V at=p;
+                if(special||id==f.vault||id==f.boss){
+                    V badge=p-X*48;
+                    if(id==f.vault)Sprite("Projector",badge,23,0);
+                    else if(id==f.boss)Sprite("safe8",badge,19,0);
+                    else if(r.bonus==1)GaugeMark(badge,16,true);
+                    else if(r.bonus==2)Sprite("rack1",badge,20,0,-.5f);
+                    else if(id==spur||id==spur+1)Sprite("streetProp4",badge,19,0);
+                    else Sprite("safe4",badge,18,0);
+                    at+=X*10;
+                }
+                float available=at==p?113:91;
+                ShadowText(label,at,Min(16,available/Max(1,Measure(label,1,0))),here?cream:done?paper:stock);
+                if(here){RectFill(p-X*65,5,28,cyan);RectFill(p+X*65,5,28,cyan);}
             }else{
-                RectFill(at,23,17,night);RectFill(at,20,14,rim);
-                RectFill(at,17,11,done?Hex("7e572f"):inkLine);
-                if(done&&!here)RectFill(at,10,5,brass);
+                if(id==f.vault||id==f.boss)Sprite(id==f.boss?"safe8":"Projector",p,18,0);
+                else if(r.bonus==1)GaugeMark(p,12,true);
+                else if(r.bonus==2)Sprite("rack1",p,14,0,-.35f);
+                else if(special)RectFill(p,6,6,done?stock:gold,PI*.25f);
+                if(here){
+                    Ring(p,10,9,2,cream);
+                    Oval(p,5,5,night);Oval(p,3.4f,3.4f,cyan);
+                }
             }
-            if(here){Oval(at,5.6f,5.6f,night);Oval(at,3.9f,3.9f,cyan);}
         }
-        Track(entry,side,seen[spur]);Track(side,side-X*34,seen[spur+1]);
-        Stop(spur,side);Stop(spur+1,side-X*34);
-        void Branch(int id,int sign){
-            if(id==0)return;
-            V roomAt=entry+X*sign*44,corner=vault+X*sign*44;
-            Track(entry,roomAt,seen[id]);Track(roomAt,corner,won[id]);Track(corner,vault,won[id]);
-            if(floorNo==1){
-                int shop=sign<0?13:15;V counter=roomAt+X*sign*33;
-                Track(roomAt,counter,seen[shop]);Stop(shop,counter);
-            }
-            Stop(id,roomAt);
+        if(big){
+            V left=new V(175,206),right=new V(1095,206);
+            Sprite("Projector",left,0,82);
+            ShadowText(claimed[floorNo]?"Collected":"Projection room",left+X*58,19,stock,0,-1);
+            Sprite(BossPlate(0),right,0,95,0,true);
+            ShadowText(Judge,right-X*65,19,stock,0,1);
+        }else{
+            ShadowText(Region,root+new V(-65,10),20,brass,2);
+            ShadowText(usingTouch?"Map":pad?"Y":"Tab",root+new V(67,95),15,stock);
         }
-        Branch(f.left,-1);Branch(f.right,1);
-        Track(vault,boss,claimed[floorNo]);
-        if(f.lockRoom!=0)Stop(f.lockRoom,Pt(0,33));
-        Stop(f.first,entry);Stop(f.vault,vault);Stop(f.boss,boss);
-        ShadowText(Region,Pt(-57,23),19,brass,2);
-        ShadowText(usingTouch?"Map":pad?"Y":"Tab",Pt(50,112),15,stock);
-    }
-    void MapStation(int id,V p){
-        bool current=id==room;
-        Color c=current?cream:won[id]?gold:Hex("968469");
-        Oval(p,15,15,soot);Ring(p,14,14,2,c);Oval(p,7,7,current?red:c);
-        string name=id==LegNow.vault?"Projection room":id==LegNow.boss?Judge:rooms[id].name;
-        ShadowText(name,p+Y*33,Min(19,180/Measure(name,1,0)),c);
-        if(current)Ring(p,20,20,1.6f,gold);
-        if(id!=LegNow.vault&&rooms[id].waves.Length>0){
-            bool b=id==LegNow.boss;float h=b?126:65;
-            string key=b?BossPlate(1):"wake"+Lineup(rooms[id])[0].chars[0]+"0";
-            Sprite(key,p-Y*(h*.5f+16),0,h,0,b,current||won[id]?Color.white:Hex("ad9e8a"));
-        }
-        if(id==LegNow.vault)Sprite("Projector",p-Y*45,59,0);
     }
     void StationPage(){
         Sprite("safe4",new V(102,55),33,0);Label(coins.ToString(),new V(132,55),23,gold,0,-1);
@@ -493,16 +493,7 @@ public partial class Misprint {
             RectFill(b,18,18,soot,.7854f);RectFill(b,13,13,c,.7854f);
             Label(book.floors[i].name,b-Y*33,23,c,2);
         }
-        V st=new V(147,306),left=new V(368,247),right=new V(368,398),vault=new V(616,306),end=new V(1109,306);
-        Leg l=LegNow;
-        if(l.right==0)left.y=306;
-        Line(st,left,2,gold);Line(left,vault,2,gold);Line(vault,end,2,gold);
-        if(l.right!=0){Line(st,right,2,gold);Line(right,vault,2,gold);MapStation(l.right,right);}
-        MapStation(l.first,st);MapStation(l.left,left);MapStation(l.vault,vault);
-        if(l.lockRoom>0)MapStation(l.lockRoom,new V(865,306));
-        MapStation(l.boss,end);
-        if(services||Detour)Label(street.name,mid+Y*79,22,gold);
-        if(HasStop||Detour){Sprite("streetProp4",new V(147,403),76,0);Label(rooms[38+2*DistrictID].name,new V(147,447),16,stock,0);}
+        DistrictGraph(true);
         Line(new V(106,478),new V(1174,478),1,Fade(gold,.5f));
         int count=0;
         foreach(var g in pack){
