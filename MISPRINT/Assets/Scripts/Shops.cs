@@ -840,10 +840,10 @@ public partial class Misprint
             }
             for(int j=0;j<4;j++){
                 float u=Mathf.Repeat(time*.31f+j*.25f,1);
-                V at=new V(812+12*Mathf.Sin(u*7),490-85*u);
-                Ring(at,4+10*u,9+14*u,2.3f,Fade(cream,.36f*(1-u)),1.46f,2.48f);
+                V at=new V(831+8*Mathf.Sin(u*7),505-82*u);
+                Ring(at,4+10*u,9+14*u,1.45f,Fade(cream,.19f*(1-u)),1.46f,2.48f);
             }
-            Glow(new V(380,498),102,85,Fade(cyan,Mathf.Pow(Mathf.Max(0,Mathf.Sin(time*1.77f)),11)*.19f));
+            Glow(new V(397,479),91,79,Fade(Hex("bbd7e3"),Mathf.Pow(Mathf.Max(0,Mathf.Sin(time*1.77f)),11)*.19f));
         }
         int who=shCur<3?shCur:runner;
         bool ok=who==0||(who==1?crewPip:crewMin);

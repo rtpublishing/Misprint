@@ -51,10 +51,10 @@ public partial class Misprint {
         Painting(ref shutter,"Shutter");
         if(!reduced){
             float t=clockTime;
-            Glow(new V(1043,432),114,103,Fade(cyan,.1f+.06f*Sin(t*3)));
-            Glow(new V(854,149),144,142,Fade(gold,.19f+.01f*Sin(t*13)));
+            Glow(new V(1116,395),89,80,Fade(Hex("bad3dd"),.09f+.035f*Sin(t*3)));
+            Glow(new V(904,158),135,128,Fade(Hex("ffcd88"),.13f+.01f*Sin(t*13)));
             for(int i=0;i<58;i++){
-                V q=new V(1130+(i*67)%161,Repeat(t*(207+i%5*32)+i*113,641));
+                V q=new V(1156+(i*67)%124,Repeat(t*(207+i%5*32)+i*113,641));
                 Line(q,q+new V(-2,17),1.2f,Fade(cream,.29f));
             }
             for(int i=0;i<9;i++){
@@ -65,12 +65,24 @@ public partial class Misprint {
         for(int i=0;i<4;i++)MenuLine(i,new V(241,404+72*i),i==0?"WAKE UP":i==1?"CONTROLS":i==2?"GUN RACK":"CREDITS");
         Preferences();
     }
+    // Only a completed delivery carries the runner into the next minute.
+    Texture2D rooftop;
+    string RooftopKey=>plates!=3?"Seven":runner==1?"DaybreakPip":runner==2?"DaybreakMin":"Daybreak";
+    void Daybreak(){
+        string key=RooftopKey;
+        if(rooftop && rooftop.name!=key)rooftop=null;
+        Painting(ref rooftop,key);
+        if(plates!=3)return;
+        float dawn=reduced?1:SmoothStep(0,1,Clamp01((sceneTime-1.16f)/1.7f));
+        RectFill(mid,1280,720,Fade(Hex("101725"),.25f*(1-dawn)));
+        Glow(new V(880,119),370,233,Fade(Hex("ffda9e"),.13f*dawn));
+    }
     Texture2D bedside;
     // Keep the clock and glass in register when the same shot returns.
     void Alarm(bool again){
         if(bedside==null)bedside=Resources.Load<Texture2D>("Streets/Alarm");
         InitPaving();backdrop.mainTexture=bedside;StreetPlate(V.zero,640,360);
-        V glass=new V(775,338);
+        V glass=new V(774,339);
         if(again&&InRun&&tomorrow!=null){MorningReplay(glass);return;}
         float beat=reduced?1.31f:Max(0,sceneTime-.31f);
         float live=reduced?1:Clamp01(beat*8);
@@ -89,9 +101,9 @@ public partial class Misprint {
             Sprite(key,glass+Y*(155-height*.5f-rise),0,height,0,false,Fade(Color.white,flicker));
             if(cel==3&&person=='h'&&!reduced)Glow(glass+new V(75,-28),164,164,Fade(cream,Clamp01(1-(u-1.16f)*6)));
             Glow(glass-X*119,415,377,Fade(cyan,.213f*flicker));
-            Glow(new V(407,399),190,160,Fade(cyan,.145f*flicker));
-            Oval(new V(343,413),3,5,Fade(cream,.95f*flicker));
-            Oval(new V(446,385),3,5,Fade(cream,.95f*flicker));
+            Glow(new V(418,351),176,160,Fade(Hex("b5cee1"),.14f*flicker));
+            Oval(new V(382,303),1.55f,1.9f,Fade(cream,.88f*flicker));
+            RectFill(new V(386,306),1.8f,3.7f,Fade(cream,.32f*flicker));
             RectFill(glass+new V(-129+129*u/1.74f,231),258*u/1.74f,3,Fade(cream,flicker));
         }
     }

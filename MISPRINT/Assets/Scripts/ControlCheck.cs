@@ -87,6 +87,7 @@ public partial class Misprint {
         Keys(Key.Escape);yield return eof;Keys();yield return eof;
         Click(257,404);yield return eof;
         Check(state==State.Story,"Mouse new run");
+        Click(257,404,false);sceneTime=.85f;yield return eof;Page("Alarm");
         Click(257,404,false);Keys(Key.Space);yield return eof;
         Check(state==State.Game&&room==0&&hp==6,"Skip intro");
         Keys();yield return eof;
@@ -278,6 +279,15 @@ public partial class Misprint {
         for(int i=0;i<6;i++){
             NewRun();floorNo=i;Enter(origins[i],-1);Spawn();
             hero=cam=V.zero;t=4;trainRide=-5;yield return eof;Page("Light "+i);
+        }
+        // Draw each outcome in succession to catch stale images after a change of runner.
+        Change(State.Won);
+        string[] outcomes={"Daybreak","DaybreakPip","DaybreakMin","Seven"};
+        for(int i=0;i<outcomes.Length;i++){
+            runner=i%3;plates=i==3?2:3;sceneTime=3;
+            yield return eof;
+            Check(rooftop && rooftop.name==outcomes[i],"Ending "+outcomes[i]);
+            Page(outcomes[i]);
         }
         InputSystem.RemoveDevice(kb);InputSystem.RemoveDevice(mouse);InputSystem.RemoveDevice(controller);
         File.WriteAllLines(Path.Combine(take,"Controls.txt"),lines);

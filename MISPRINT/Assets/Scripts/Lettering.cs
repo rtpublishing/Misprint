@@ -46,10 +46,10 @@ public partial class Misprint {
     void MenuLine(int i,V p,string label){
         bool on=i==choice;
         if(on){
-            Sprite("dart",p-X*(117+(reduced?0:3*Sin(clockTime*5))),38,0,-.07f,false,gold);
-            Sprite("flourish",p+Y*25,185,13,0,false,red);
+            Sprite("dart",p-X*(117+(reduced?0:3*Sin(clockTime*5))),38,0,-.07f,false,Hex("edba78"));
+            Sprite("flourish",p+Y*25,185,13,0,false,Hex("ba533d"));
         }
-        ShadowText(label,p,on?46:38,on?gold:cream,2);
+        ShadowText(label,p,on?46:38,on?Hex("f2bc78"):stock,2);
     }
     void Preferences(){
         for(int i=0;i<2;i++){

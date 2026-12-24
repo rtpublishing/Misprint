@@ -234,7 +234,7 @@ public partial class Misprint {
                 LastImpression();break;
             case State.Lost:case State.Won:
                 bool wonRun=state==State.Won;
-                if(wonRun)Sprite(plates==3?"morning":"vanish",mid,1280,720);
+                if(wonRun)Daybreak();
                 else Alarm(true);
                 Sprite("vignette",new V(640,560),1280,329,0,false,night);
                 if(InRun){
