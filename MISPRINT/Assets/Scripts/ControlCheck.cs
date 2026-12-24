@@ -50,6 +50,17 @@ public partial class Misprint {
                 float v=page.GetPixel(x,y).grayscale;
                 if(v>.35f)light++;if(v<.2f)dark++;
             }
+            if(name=="Vault"||name=="After the reel"){
+                // The unlit negative space above the lamp must contain both reel rims.
+                foreach(int x0 in new[]{592,688}){
+                    int brass=0;
+                    for(int x=x0-32;x<x0+32;x++)for(int y=145;y<208;y++){
+                        Color c=page.GetPixel(x*page.width/1280,(719-y)*page.height/720);
+                        if(c.r>.54f&&c.r>c.b*1.35f)brass++;
+                    }
+                    Check(brass>130,name+" visible reel at "+x0+" pixels "+brass);
+                }
+            }
             Check(light>65&&dark>150,name+" display "+light+" "+dark);Destroy(page);
         }
         yield return eof;yield return eof;yield return eof;
@@ -229,9 +240,11 @@ public partial class Misprint {
         Finger(16,1015,460,UnityEngine.InputSystem.TouchPhase.Ended);yield return eof;
         InputSystem.RemoveDevice(testScreen);testScreen=null;
         Keys();Pad(default);yield return eof;
-        NewRun();Enter(16,2);hero=vaultCenter;yield return eof;
+        NewRun();won[2]=true;Enter(16,2);yield return new WaitForSecondsRealtime(.82f);yield return eof;Page("Projection room");
+        hero=vaultCenter;yield return eof;
         Pad(new GamepadState().WithButton(GamepadButton.West));yield return eof;
-        Check(opened[0]&&!claimed[0],"X opens the first vault");
+        Check(opened[0]&&!claimed[0],"X starts the projector");
+        Check(pad&&!usingTouch&&UseKey=="X","Controller replaces touch prompts");
         Pad(default);hero=Plinth(0);yield return new WaitForSecondsRealtime(.55f);yield return eof;
         Page("Vault");int chosen=picks[0];
         Pad(new GamepadState().WithButton(GamepadButton.West));yield return eof;
@@ -239,6 +252,7 @@ public partial class Misprint {
         Pad(default);yield return eof;
         Pad(new GamepadState().WithButton(GamepadButton.RightShoulder));yield return eof;
         Check(slot==0,"RB cycles back to starter");
+        yield return new WaitForSecondsRealtime(.54f);yield return eof;Page("After the reel");
         Pad(default);yield return eof;
         runner=0;NewRun();Enter(1,0);
         hero=address+Y*102;cam=hero;aim=X;guard=false;ink=5;

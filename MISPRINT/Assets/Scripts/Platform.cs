@@ -169,7 +169,7 @@ public partial class Misprint {
             }
         }
         if(!lettering||!clear||shut||u<.45f)return;
-        string name=prize?"Treasure room":warden?Judge:arena&&forward?book.floors[Min(5,floorNo+1)].name:rooms[d.to].name;
+        string name=prize?"Projection room":warden?Judge:arena&&forward?book.floors[Min(5,floorNo+1)].name:rooms[d.to].name;
         if(room==0&&forward)name="I    "+LegNow.name;
         if(Treasure&&!forward&&!won[d.to])name="Shield  +  1 sun";
         if(room==0&&d.to==10)name="Gun shop";
@@ -187,6 +187,10 @@ public partial class Misprint {
         if(!on)Sprite("dart",tag+dir*(dir.y==0?w/2:20),16,0,Angle(dir),false,lamp);
         Glow(tag,w*.82f,27,Fade(soot,.86f));
         ShadowText(name,tag,size,won[d.to]&&!prize?stock:cream);
+        if(room==LegNow.first&&LegNow.right!=0&&!won[d.to]&&(d.to==LegNow.left||d.to==LegNow.right)){
+            Glow(tag+Y*21,140,26,Fade(soot,.83f));
+            ShadowText(d.to==LegNow.left?(charge>=1?"Wipe ready":"Wipe +50%"):"No hits   +1 sun",tag+Y*21,16,gold);
+        }
     }
     void DrawReceipt(){
         if(!clear||reduced||ClearAge>1.7f)return;
@@ -249,35 +253,72 @@ public partial class Misprint {
         string key=weapon?"rack"+id:"keepsake"+(id-24);
         Sprite(key,p,(weapon?138:68)*size,0,weapon?-.16f:0,false,Fade(Color.white,a));
     }
+    // Rotate only the film discs. The belt and the two supports stay on the casing.
+    void FilmReel(V origin,float size,float x,float phase){
+        V pivot=new V(x,.185f),center=origin+pivot*size;
+        V tex=new V(6+x,1-pivot.y);
+        int root=verts.Count;
+        DotVertex(center,tex,Color.white);
+        for(int i=0;i<=36;i++){
+            float a=i*PI/18;
+            V offset=Dir(a-phase)*.151f;
+            DotVertex(center+Dir(a)*(.151f*size),tex+new V(offset.x,-offset.y),Color.white);
+            if(i>0){indices.Add(root);indices.Add(root+i);indices.Add(root+i+1);}
+        }
+    }
     void DrawTreasure(){
-        V chest=P(vaultCenter);
+        V baseAt=P(vaultCenter),machine=baseAt-Y*90,bulb=machine+Y*10;
         bool open=opened[floorNo],spent=claimed[floorNo];
-        float time=t-chestTime;
-        Shadow(chest,126,31);
+        float time=t-chestTime,closing=spent?(reduced?1:Clamp01((t-grabTime)*2.45f)):0;
+        float lit=open?(reduced?1:SmoothStep(0,1,time*3))*(1-closing):0;
+        Shadow(baseAt,104,23);
+        Glow(machine,191,177,Fade(Hex("ef972b"),.17f+.26f*lit));
         DustMotes();
-        float pop=open?Clamp01(time*3):0;
-        float strength=spent?.13f:open?.49f:.35f;
-        Glow(chest-Y*46,289,238,Fade(Hex("ffb439"),strength));
-        Sprite(!open?"safe0":spent?"safe2":"safe1",chest-Y*(open?58:50),173+6*Sin(PI*pop),0);
+        Sprite("Projector",machine,194,194);
+        if(open&&!reduced){
+            float run=Min(time,spent?grabTime-chestTime+.408f:time);
+            float angle=2.8f*run-.18f*(1-Exp(-12*run));
+            FilmReel(machine-new V(97,97),194,.249f,angle);
+            FilmReel(machine-new V(97,97),194,.746f,angle*.81f);
+        }
         if(!open){
-            Sprite("safe3",chest-Y*(149+5*Sin(t*4)),42,0,.24f);
+            Glow(bulb,30,30,Fade(gold,.4f));Sprite("safe3",bulb,36,0,.25f);
             return;
         }
+        if(closing>=1)return;
+        float u=reduced?1:SmoothStep(0,1,time*2.3f);
         for(int j=0;j<2;j++){
             V at=P(Plinth(j));
             int id=picks[floorNo*2+j];
-            if(spent){
-                float travel=Clamp01((t-grabTime)*2.85f);
-                DrawPrize(id,V.Lerp(at,id==grabChoice?P(hero)-Y*42:chest-Y*76,travel),1-travel*.8f,1-travel);
-            }else{
-                float u=reduced?1:SmoothStep(0,1,Clamp01(time*2.44f));
-                bool near=NearGift()==j;
-                V to=V.Lerp(chest-Y*66,at,u)-Y*(89*Sin(u*PI)+18+5*Sin(3*t+j));
-                Glow(to,116,94,Fade(gold,near?.52f:.26f));
-                Ring(at+Y*17,(id<24?84:54),14,1.5f,Fade(near?cream:gold,u*.85f));
-                DrawPrize(id,to,u,u);
-                if(u>=1)ShadowText(Prize(id),at+Y*51,20,near?gold:cream);
+            bool near=!spent&&NearGift()==j;
+            V target=at-Y*(123+(reduced?0:3*Sin(3*t+j)));
+            V to=V.Lerp(bulb,target,u);
+            if(spent)to=V.Lerp(target,id==grabChoice?P(hero)-Y*42:bulb,SmoothStep(0,1,closing));
+            Color tint=near?cream:Hex("ffce7e");
+            V beam=V.Lerp(bulb,target,u*(1-closing)),normal=Y*38*u*(1-closing);
+            Tri(bulb,beam-normal,beam+normal,Fade(tint,lit*(near?.22f:.12f)));
+            Tri(bulb,beam-normal*.54f,beam+normal*.54f,Fade(tint,lit*.09f));
+            if(!reduced)for(int i=0;i<19;i++){
+                float f=Repeat(i*.39f+t*(.23f+.025f*(i%6)),1);
+                V dust=V.Lerp(bulb,beam+normal*Sin(i*71),f);
+                Oval(dust,1.1f,1.1f,Fade(cream,lit*Sin(PI*f)*.8f));
             }
+            Glow(to,123,92,Fade(tint,lit*(near?.50f:.28f)));
+            Glow(at,112,28,Fade(tint,lit*(near?.48f:.21f)));
+            Ring(at,78,14,near?2:1,Fade(tint,lit*.81f));
+            DrawPrize(id,to,u*(1-.74f*closing)*(near?1.13f:1),u*(1-closing));
+        }
+        Glow(bulb,82,75,Fade(gold,lit));
+        Oval(bulb,13,13,Fade(cream,lit));Glow(bulb,88,9,Fade(cream,lit*.63f));
+    }
+    void PrizeLabels(){
+        for(int j=0;j<2;j++){
+            int id=picks[2*floorNo+j];
+            V p=P(Plinth(j))+Y*46;
+            string detail=id<24?patternNotes[id]:book.trinkets[id-24].skill;
+            Glow(p+Y*11,240,47,Fade(soot,.95f));
+            ShadowText(Prize(id),p,21,NearGift()==j?gold:cream);
+            ShadowText(detail,p+Y*25,Min(17,351/Max(1,Measure(detail,1,0))),stock);
         }
     }
     void JourneyHUD(){
@@ -322,13 +363,13 @@ public partial class Misprint {
         if(Treasure&&!claimed[floorNo]){
             int j=NearGift();
             if(!opened[floorNo]){
-                if(V.Distance(hero,vaultCenter)<179)Hint(new V(640,602),UseKey,"Unlock");
-                else ShadowText("Treasure room",new V(640,49),31,cream,2);
-            }else if(j>=0&&t-chestTime>.31f){
-                int id=picks[2*floorNo+j];
-                Hint(new V(640,586),UseKey,"Take "+Prize(id));
-                ShadowText(id<24?patternNotes[id]:book.trinkets[id-24].skill,new V(640,626),18,cream);
-            }else if(t-chestTime>.31f)ShadowText("Choose one",new V(640,584),22,gold);
+                if(V.Distance(hero,vaultCenter)<179)Hint(new V(640,602),UseKey,"Start projector");
+                else ShadowText("Projection room",new V(640,49),31,cream,2);
+            }else if(t-chestTime>=.45f){
+                PrizeLabels();
+                if(j>=0)Hint(new V(640,582),UseKey,"Take "+Prize(picks[2*floorNo+j]));
+                else ShadowText("Choose one",new V(640,582),21,gold);
+            }
         }
         if(pack.Count>1&&!services&&!usingTouch){
             V at=new V(969,662);
@@ -364,7 +405,7 @@ public partial class Misprint {
             }
             if(reward||judge){
                 Oval(at,12,10,night);
-                Sprite(judge?"safe8":claimed[floorNo]?"safe2":"safe0",at,judge?20:23,0);
+                Sprite(judge?"safe8":"Projector",at,judge?20:25,0,0,false,!judge&&claimed[floorNo]?stock:Color.white);
                 if(judge&&!done)Glow(at,14,14,Fade(red,.41f));
             }else if(id>=38||id==13||id==15){
                 RectFill(at,14,14,night,.7854f);RectFill(at,11,11,rim,.7854f);
@@ -400,7 +441,7 @@ public partial class Misprint {
         bool current=id==room;
         Color c=current?cream:won[id]?gold:Hex("968469");
         Oval(p,15,15,soot);Ring(p,14,14,2,c);Oval(p,7,7,current?red:c);
-        string name=id==LegNow.boss?Judge:rooms[id].name;
+        string name=id==LegNow.vault?"Projection room":id==LegNow.boss?Judge:rooms[id].name;
         ShadowText(name,p+Y*33,Min(19,180/Measure(name,1,0)),c);
         if(current)Ring(p,20,20,1.6f,gold);
         if(id!=LegNow.vault&&rooms[id].waves.Length>0){
@@ -408,7 +449,7 @@ public partial class Misprint {
             string key=b?BossPlate(1):"wake"+Lineup(rooms[id])[0].chars[0]+"0";
             Sprite(key,p-Y*(h*.5f+16),0,h,0,b,current||won[id]?Color.white:Hex("ad9e8a"));
         }
-        if(id==LegNow.vault)Sprite("safe0",p-Y*45,54,0);
+        if(id==LegNow.vault)Sprite("Projector",p-Y*45,59,0);
     }
     void StationPage(){
         Sprite("safe4",new V(102,55),33,0);Label(coins.ToString(),new V(132,55),23,gold,0,-1);

@@ -1,6 +1,6 @@
 Shader "MISPRINT/Ink Screen"
 {
-    Properties { _MainTex("Plate",2D)="white"{} _Cast("Cast",2D)="white"{} }
+    Properties { _MainTex("Plate",2D)="white"{} _Cast("Cast",2D)="white"{} _FilmArt("Projector",2D)="white"{} }
     SubShader
     {
         Tags { "Queue"="Transparent" "RenderType"="Transparent" }
@@ -15,6 +15,7 @@ Shader "MISPRINT/Ink Screen"
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
             TEXTURE2D(_Cast);
+            TEXTURE2D(_FilmArt);
             float4 _Pavement;   // screen origin, inverse zoom, exposure
             float4 _Skylight;
             float4 _Practical;
@@ -34,6 +35,7 @@ Shader "MISPRINT/Ink Screen"
             }
             half4 ReadInk(PrintedVertex i):SV_Target{
                 // The second plate stores full-size actor cels. Offset 4 selects their alpha for a solid keyline.
+                if(i.uv.x>5.5)return SAMPLE_TEXTURE2D(_FilmArt,sampler_MainTex,i.uv-float2(6,0))*i.ink;
                 if(i.uv.x>1.5){
                     bool mask=i.uv.x>3.5;
                     half4 cel=SAMPLE_TEXTURE2D(_Cast,sampler_MainTex,i.uv-float2(mask?4.0:2.0,0));

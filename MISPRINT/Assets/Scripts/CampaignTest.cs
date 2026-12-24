@@ -114,7 +114,25 @@ public partial class Misprint {
         Test(firstHold>0&&firstHold==hitStop&&Framing>1,"Multi-hit pause keeps highest priority");
         reduced=saveMotion;
         tomorrow=null;NewRun();
-        coins=24;interact=true;
+        power[0]=power[2]=power[3]=delivered[6]=true;
+        bool distinct=true;
+        for(int i=0;i<64;i++){
+            int a=SelectToken(-1),b=SelectToken(a);
+            distinct&=a!=b;
+            foreach(int k in new[]{a,b})distinct&=k!=35&&k!=29&&k!=28&&k!=27;
+        }
+        Test(distinct,"Passives avoid effects already granted by services");
+        NewRun();Enter(12,1);
+        V walk=new V(164,281);
+        for(int i=0;i<77;i++)MoveBody(ref walk,-Y,19);
+        Test(walk.y<210,"Long Wharf pavement meets at the turn");
+        NewRun();Enter(2,1);charge=.1f;ClearRoom();
+        Test(Abs(charge-.6f)<.001f,"West route charges the wipe");
+        int beforeSun=coins;Enter(12,1);ClearRoom();
+        Test(coins==beforeSun+1,"Untouched east route awards a sun");
+        NewRun();Enter(12,1);hurt=0;guard=true;Hurt(hero+X);
+        int touched=coins;ClearRoom();Test(coins==touched&&!cleanStreet,"Shield hit breaks clean street bonus");
+        NewRun();coins=24;interact=true;
         for(int k=0;k<4;k++){
             hero=stalls[k];
             for(int i=0;i<3;i++)JourneyAction();
@@ -189,6 +207,8 @@ public partial class Misprint {
         bool longer=System.Array.IndexOf(args,"-samples")>=0;
         for(int test=0;test<(longer?14:4);test++){
             bool probe=test<2,right=test%2!=0;
+            move=aim=V.zero;rollPressed=fire=lift=printDown=interact=swapPressed=false;
+            clockTime=0;tomorrow=null;
             runner=probe?0:(test-2)%3;NewRun();dice=new System.Random(443+test);
             for(int k=0;k<6;k++)opponents[k]=test%2;
             int last=-1,steps=0,received=0;
@@ -209,6 +229,7 @@ public partial class Misprint {
                 int old=hp;clockTime+=dt;Step();if(hp<old){received++;if(probe)hp=6;}
                 if(steps%1800==0)yield return null;
             }
+            Test(state==State.Won||state==State.Lost,"Route reached an ending "+test);
             if(probe)Test(state==State.Won&&System.Array.TrueForAll(claimed,x=>x),"Through all six vaults and bosses, right="+right);
             string msg="Route "+test+(probe?" replenished":" normal")+" crew "+runner+" "+state+" hits "+received+" room "+room+" kills "+kills+" guns "+pack.Count+" seconds "+runTime.ToString("F1");
             log.Add(msg);Debug.Log(msg);

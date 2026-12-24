@@ -16,11 +16,13 @@ Press V or choose Motion low to turn off camera kicks, impact freezes and bursts
 
 ## First run
 
-Choose Wake up and head north from Dispatch. Clear Ink Market. Either street reaches the treasure room. Approach the chest and press F or X to open it. Move beside the weapon you want and press the same button again. The other weapon stays behind. Taking your pick opens the north elevator. The minimap tracks your room with a blue dot. Brass marks cleared rooms. The chest leads to treasure and the red gate marks the boss. Use Tab or Y for the station and route maps.
+Choose Wake up and head north from Dispatch. Clear Ink Market. Paper Cut adds half a wipe charge. Long Wharf pays one sun if you avoid every hit, including shield hits. Both streets lead to the projection room. Press F or X at the projector to see two rewards and their effects. Stand in a pool of light and press again to take one. The other image winds back and the north elevator opens.
+
+On the minimap, a blue dot marks your position, brass marks cleared rooms, the projector marks the reward and the red gate marks the boss. Use Tab or Y for the station and route maps.
 
 The shuttered stalls in Ink Market, West End and East End open when the street is clear. Approach the counter to see the cost and use F or X to trade ink. Noi reinforces your coat, Lek arranges a safe rail crossing and Dao slows nearby bullets.
 
-The six stages are Low Water, Glass Gardens, Whiteout, After Hours, Longwave and The Foundry. Each has two possible bosses. A vault on the first floor offers two weapons with different ranges. A vault on the third floor offers another weapon if your pack has room. Other choices are passive items. You can carry three guns. Use the map to check the effects of your items.
+The six stages are Low Water, Glass Gardens, Whiteout, After Hours, Longwave and The Foundry. Each has two possible bosses. The first projector offers two weapons with different ranges. The third projector offers another weapon if your pack has room. Other choices are passive items. You can carry three guns. Use the map to check the effects of your items.
 
 Clear both sides of a fork before leaving to earn a shield and a sun. Side stairs lead to optional repairs. Defeat a boss to bank two suns, recover ammunition and heal half a heart. Clearing that stage untouched earns another sun and a shield. Each morning you can spend banked suns on the four traders at the station. New runs reset gear and keep station improvements.
 
@@ -51,4 +53,6 @@ Use the version in ProjectSettings/ProjectVersion.txt. The build includes the ar
 
 From the repository root, run `./tools/Unity.ps1 -Test` in PowerShell with Unity closed. Supply `-Editor` with the pinned Unity.exe path if you installed it outside the usual Hub folders.
 
-The campaign test checks both routes, six vaults, twelve bosses, weapon interactions and the saved morning shot. It replenishes health on the first two routes to check all exits, then runs twelve attempts at normal health. The controls test drives Unity's Input System, the range tests the guns, and the tour covers the shortest route and older encounters. Logs go to Workshop and captures go to Workshop/Proof.
+The campaign test checks both routes, six projection rooms, twelve bosses, weapon interactions and the saved morning shot. It replenishes health on the first two routes to check all exits, then runs twelve attempts at normal health. The controls test drives Unity's Input System, the range tests the guns, and the tour covers the shortest route and older encounters. Logs go to Workshop and captures go to Workshop/Proof.
+
+To compare combat changes, run `./Play/MISPRINT.exe -batchmode -nographics -audit -seeds 3` from the repository root. The player writes `Workshop/Proof/Campaign audit.csv` at 120 ticks per second. Save a copy before repeating the test. This covers three couriers, both lineups and two control policies in each of 27 fights. Each fight starts with fresh equipment. Add `-observer` for a separate test with a limited view, delayed inputs and imperfect aim. Its timings are assumptions. Use the campaign test for carried equipment, routing and cumulative damage.

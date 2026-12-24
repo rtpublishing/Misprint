@@ -71,7 +71,7 @@ public partial class Misprint {
     }
     void JourneyArrive(int from){
         chestTime=grabTime=arrivalTime=dustTime=-10;hitStop=0;
-        ClearPressure();trainRide=-5;
+        ClearPressure();trainRide=-5;cleanStreet=true;
         if(room==0){
             if(from<0)hero=Y*198;
             cam=hero*.55f;zoom=.72f;
@@ -112,7 +112,11 @@ public partial class Misprint {
         }else{
             foreach(var g in pack)g.ammo=Min(g.max,g.ammo+Max(1,RoundToInt(g.max*(g.id<3?.122f:.068f))));
             if(room==LegNow.left||room==LegNow.right){
-                if(!opened[floorNo]&&reduced)Note("Vault key");
+                if(LegNow.right!=0&&room==LegNow.left){
+                    float before=charge;charge=Min(1,charge+.5f);
+                    Note(before>=1?"Wipe ready":charge>=1?"Wipe charged":"Wipe +50%");
+                }else if(LegNow.right!=0&&cleanStreet){Bank(1);Note("Clean street   +1 sun");}
+                else if(!opened[floorNo]&&reduced)Note("Projector key");
             }
         }
     }
@@ -124,7 +128,7 @@ public partial class Misprint {
         return false;
     }
     static readonly V vaultCenter=new V(0,-58);
-    static V Plinth(int j)=>new V(j==0?-176:176,88);
+    static V Plinth(int j)=>new V(j==0?-287:287,157);
     int SelectGun(int skip){
         int start=dice.Next(21);
         for(int i=0;i<21;i++){
@@ -137,7 +141,8 @@ public partial class Misprint {
         int start=dice.Next(12);
         for(int i=0;i<12;i++){
             int k=(i+start)%12;
-            if(!Has(k)&&k+24!=skip)return k+24;
+            bool covered=k==11&&power[0]||k==5&&power[2]||k==4&&power[3]||k==3&&delivered[6];
+            if(!covered&&!Has(k)&&k+24!=skip)return k+24;
         }
         return 24;
     }
@@ -157,7 +162,7 @@ public partial class Misprint {
         }
         opened[floorNo]=true;chestTime=t;
         if(station[2]>=2&&cleanFloor)hp=Min(6,hp+1);
-        Boom(vaultCenter,gold,174);Burst(vaultCenter,cream,32,271);Shake(4);Sound("coffer");
+        Sound("projector");if(!reduced)Burst(vaultCenter,gold,9,95);
     }
     void Wear(int item){
         keepsakes|=1<<item;
@@ -188,7 +193,7 @@ public partial class Misprint {
             Unseal();return true;
         }
         int near=NearGift();
-        if(near<0||t-chestTime<.31f)return false;
+        if(near<0||t-chestTime<.45f)return false;
         int id=picks[2*floorNo+near];
         if(id<24){if(!GiveGun(id))return false;newGun=true;unlockedGun=id;}
         else Wear(id-24);
@@ -196,7 +201,7 @@ public partial class Misprint {
         collectedAt=Plinth(near);otherAt=Plinth(1-near);
         claimed[floorNo]=true;clearedAt=t;Note(Prize(id));Sound("bell");Burst(collectedAt,gold,21);return true;
     }
-    bool cleanFloor;
+    bool cleanFloor,cleanStreet;
     int RouteHint(){
         if(Detour)return -1;
         if(room==0)return destination==10||destination==11?destination:1;

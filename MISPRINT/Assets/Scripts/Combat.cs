@@ -178,7 +178,7 @@ public partial class Misprint {
     bool ClearFireNext;
     void Hurt(V source,Plate cause=null){
         if(tryingGun||hurt>0||safe||state!=State.Game||hp<=0)return;
-        if(InRun)cleanFloor=false;
+        if(InRun)cleanFloor=cleanStreet=false;
         Strike(hero,guard?cyan:red,guard?4:6,guard?6:10,guard?.023f:.043f,(hero-source).normalized);
         if(guard)guard=false;else hp--;
         hurt=1.19f;hurtFlash=.34f;slow=.1f;Shake(9);Sound("hurt");Burst(hero,red,20);

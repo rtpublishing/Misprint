@@ -61,6 +61,10 @@ public partial class Misprint {
         var shader=Resources.Load<Shader>("InkScreen");
         colorPlate=new Material(shader){mainTexture=texture};backdrop=new Material(shader);
         colorPlate.SetTexture("_Cast",Resources.Load<Texture2D>("Cast"));
+        var film=Resources.Load<Texture2D>("Projector");
+        colorPlate.SetTexture("_FilmArt",film);
+        if(film==null||!colorPlate.HasTexture("_FilmArt"))Debug.LogError("Film projector texture missing");
+        stamps["Projector"]=new Stamp{w=1,h=1,uv0=new V(6,1),uv1=new V(7,0)};
         pass=new UnityEngine.Rendering.CommandBuffer{name="Pull both plates"};
         sheet=new Mesh{name="Late edition",indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};sheet.MarkDynamic();
         var c=new GameObject("Midnight").AddComponent<Camera>();c.clearFlags=CameraClearFlags.SolidColor;c.backgroundColor=night;

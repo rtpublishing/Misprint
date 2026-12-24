@@ -70,7 +70,8 @@ public partial class Misprint {
         var args=System.Environment.GetCommandLineArgs();
         bool range=System.Array.IndexOf(args,"-range")>=0;
         study=System.Array.IndexOf(args,"-study")>=0;
-        trialRun=System.Array.IndexOf(args,"-campaign")>=0;
+        bool audit=System.Array.IndexOf(args,"-audit")>=0;
+        trialRun=audit||System.Array.IndexOf(args,"-campaign")>=0;
         touring=trialRun||study||range||System.Array.IndexOf(args,"-tour")>=0;
         ends=System.Array.IndexOf(args,"-bookends")>=0;
         showcase=System.Array.IndexOf(args,"-showcase")>=0;
@@ -85,6 +86,7 @@ public partial class Misprint {
         take=Path.GetFullPath(Path.Combine(Application.dataPath,"../../Workshop",handlingFilm?"Handling Reel":worldFilm?"World Reel":gunFilm?"Gun Reel":showcase?"Counter Reel":ends?"Bookends":reel?"Studio Reel":"Proof"));
         Directory.CreateDirectory(take);
         Application.targetFrameRate=-1;QualitySettings.vSyncCount=0;
+        if(audit){StartCoroutine(AuditCampaign(args));return;}
         if(trialRun){StartCoroutine(CampaignTest(args));return;}
         if(study){StartCoroutine(Study(args));return;}
         if(testInput){StartCoroutine(ControlCheck());return;}

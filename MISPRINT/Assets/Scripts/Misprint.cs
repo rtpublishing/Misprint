@@ -192,12 +192,16 @@ public partial class Misprint:MonoBehaviour {
         upTap=D(Key.W)||D(Key.UpArrow);downTap=D(Key.S)||D(Key.DownArrow);
         leftTap=D(Key.A)||D(Key.LeftArrow);rightTap=D(Key.D)||D(Key.RightArrow);
         move=new V((H(Key.D)||H(Key.RightArrow)?1:0)-(H(Key.A)||H(Key.LeftArrow)?1:0),(H(Key.S)||H(Key.DownArrow)?1:0)-(H(Key.W)||H(Key.UpArrow)?1:0)).normalized;
-        if(move!=V.zero||pressed||m!=null&&m.delta.ReadValue().sqrMagnitude>0){pad=false;usingTouch=false;}
+        if(move!=V.zero||pressed||interact||mapTap||swapPressed||rollPressed||accept||back||m!=null&&m.delta.ReadValue().sqrMagnitude>0){pad=false;usingTouch=false;}
         if(g!=null){
             V a=g.leftStick.ReadValue(),b=g.rightStick.ReadValue();
             if(a.sqrMagnitude>.04f){move=new V(a.x,-a.y);pad=true;}
             if(b.sqrMagnitude>.08f){aim=ScreenDirection(new V(b.x,-b.y));pad=true;fire=true;}
-            if(g.buttonSouth.wasPressedThisFrame||g.startButton.wasPressedThisFrame||g.dpad.ReadValue().sqrMagnitude>0)pad=true;
+            if(g.buttonSouth.wasPressedThisFrame||g.buttonEast.wasPressedThisFrame||g.buttonNorth.wasPressedThisFrame||
+               g.buttonWest.wasPressedThisFrame||g.rightShoulder.wasPressedThisFrame||g.leftShoulder.wasPressedThisFrame||
+               g.leftTrigger.wasPressedThisFrame||g.rightTrigger.wasPressedThisFrame||g.selectButton.wasPressedThisFrame||
+               g.startButton.wasPressedThisFrame||g.dpad.ReadValue().sqrMagnitude>0)pad=true;
+            if(pad)usingTouch=false;
             rollPressed|=g.buttonSouth.wasPressedThisFrame||g.leftShoulder.wasPressedThisFrame||(state==State.Game&&!shopping&&g.buttonEast.wasPressedThisFrame);
             interact|=g.buttonWest.wasPressedThisFrame;swapPressed|=g.rightShoulder.wasPressedThisFrame;
             lift|=g.leftTrigger.isPressed;printDown|=g.rightTrigger.isPressed;
